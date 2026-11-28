@@ -1,0 +1,16 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Forward all /proxy/* calls over HTTPS to your HTTP AWS Load Balancer
+[[redirects]]
+  from = "/proxy/*"
+  to = "http://cortexAI-lb-684721690.eu-north-1.elb.amazonaws.com/:splat"
+  status = 200
+  force = true
+
+# SPA fallback for React/Vite page routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
