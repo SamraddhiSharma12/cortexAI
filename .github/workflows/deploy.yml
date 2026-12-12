@@ -4,14 +4,40 @@ on:
  push:
    branches:
      - main
+pull_request:
 
 env:
   AWS_REGION: ${{ secrets.AWS_REGION }}
   AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }} 
 
 jobs: 
+  test:
+    runs-on: ubuntu-latest
+    services:
+      redis: { image: redis, ports: ['6379:6379'] }
+      mongo: { image: mongo, ports: ['27017:27017'] }
+    env:
+      REDIS_URL: redis://localhost:6379
+      MONGODB_URI: mongodb://localhost:27017/test
+      AUTH_SERVICE: http://localhost:8001
+      CHAT_SERVICE: http://localhost:8002
+      AGENT_SERVICE: http://localhost:8003
+      BILLING_SERVICE: http://localhost:8004
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd backend && npm install && (cd gateway && npm install) && (cd services/chat && npm install)
+      - run: |
+          cd backend
+          (cd gateway && PORT=8000 node index.js &)
+          (cd services/chat && PORT=8002 node index.js &)
+          sleep 8
+          node --test tests/security.test.js
 
   deploy-backend:
+     needs: test
+     if: github.event_name == 'push'
      runs-on: ubuntu-latest 
      steps:
       - name: Checkout

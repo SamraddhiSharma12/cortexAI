@@ -11,7 +11,8 @@ export const agent=async (req,res,next) => {
         console.log("file",file)
         const userId=req.headers["x-user-id"]
         await axios.post(`${process.env.CHAT_SERVICE}/save-message`,{
-            conversationId,role:"user",content:prompt
+            conversationId,role:"user",content:prompt,
+            headers: { "x-user-id": userId }
         })
         const result=await graph.invoke({
             prompt,conversationId,agent,userId,file
@@ -20,7 +21,8 @@ export const agent=async (req,res,next) => {
        await addMessage(conversationId,"user",prompt)
         await addMessage(conversationId,"assistant",result.aiResponse)
         await axios.post(`${process.env.CHAT_SERVICE}/save-message`,{
-            conversationId,role:"assistant",content:result?.aiResponse,images:result?.images,artifacts:result?.artifacts
+            conversationId,role:"assistant",content:result?.aiResponse,images:result?.images,artifacts:result?.artifacts,
+            headers: { "x-user-id": userId }
         })
         return res.status(200).json({
             answer:result?.aiResponse,

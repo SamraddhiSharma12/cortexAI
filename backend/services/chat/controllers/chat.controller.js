@@ -1,5 +1,9 @@
 import Conversation from "../models/coversation.model.js"
 import Message from "../models/message.model.js"
+import mongoose from "mongoose"
+
+const owns = (id, userId) =>
+  userId && mongoose.isValidObjectId(id) && Conversation.exists({ _id: id, userId })
 
 export const createConversation=async (req,res) => {
   try {
@@ -32,6 +36,8 @@ export const getConversations=async (req,res) => {
 export const updateConversation=async (req,res) => {
   try {
     const {id,title}=req.body
+    if (!(await owns(id, req.headers["x-user-id"]))) return res.status(404).json({ message: "not found" })
+
     const conversation=await Conversation.findByIdAndUpdate(id,{
         title
     })
@@ -52,6 +58,7 @@ export const saveMessage=async (req,res) => {
             images,
             artifacts
         })
+        if (!(await owns(conversationId, req.headers["x-user-id"]))) return res.status(404).json({ message: "not found" })
         return res.status(200).json(message)
     } catch (error) {
         return res.status(500).json({message:`save message error ${error}`})
@@ -64,6 +71,7 @@ export const getMessages=async (req,res) => {
         const messages=await Message.find({
             conversationId:req.params.conversationId   
         })
+        if (!(await owns(req.params.conversationId, req.headers["x-user-id"]))) return res.status(404).json({ message: "not found" })
         return res.status(200).json(messages)
     } catch (error) {
         return res.status(500).json({message:`get messages error ${error}`})
