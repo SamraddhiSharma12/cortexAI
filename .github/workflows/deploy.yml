@@ -1,7 +1,5 @@
 name: cortex ai deployment
 
-name: cortex ai deployment
-
 on:
   push:
     branches:
