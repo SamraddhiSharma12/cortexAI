@@ -37,7 +37,7 @@ jobs:
 
   deploy-backend:
      needs: test
-     if: github.event_name == 'push'
+     if: false
      runs-on: ubuntu-latest 
      steps:
       - name: Checkout
