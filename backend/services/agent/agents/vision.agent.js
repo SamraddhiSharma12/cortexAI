@@ -44,8 +44,16 @@ await deductCredits(state.userId,"vision")
 const buffer=Buffer.from(imageRes.data)
 const filename=`image-${Date.now()}.png`
 
-await uploadToS3(filename,buffer,"image/png")
-const downloadUrl=await getFromS3(filename,24*60)
+// await uploadToS3(filename,buffer,"image/png")
+// const downloadUrl=await getFromS3(filename,24*60)
+
+let downloadUrl = imageUrl
+try {
+  await uploadToS3(filename, buffer, "image/png")
+  downloadUrl = await getFromS3(filename, 24*60)
+} catch (e) {
+  console.log("S3 unavailable:", e.name)
+}
 
 return {
     ...state,

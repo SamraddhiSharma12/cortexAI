@@ -96,17 +96,25 @@ function ChatInput() {
       formData.append("file", selectedFile)
     }
 
-
-
     dispatch(addMessage({ role: "user", content: value.trim() }))
     setValue("")
     const data = await sendMessage(formData)
-    dispatch(setIsLoading(false))
-    setSelectedFile(null)
-    dispatch(setArtifacts(data.artifacts || []))
-    dispatch(addMessage({ role: "assistant", content: data?.answer, images: data?.images }))
-    console.log(data)
+dispatch(setIsLoading(false))
+setSelectedFile(null)
+if (!data) {
+  dispatch(addMessage({ role: "assistant", content: "Request failed. Check your credits or try again in a minute." }))
+  return
+}
+dispatch(setArtifacts(data.artifacts || []))
+dispatch(addMessage({ role: "assistant", content: data.answer, images: data.images }))
+    // const data = await sendMessage(formData)
+    // dispatch(setIsLoading(false))
+    // setSelectedFile(null)
+    // dispatch(setArtifacts(data.artifacts || []))
+    // dispatch(addMessage({ role: "assistant", content: data?.answer, images: data?.images }))
+    // console.log(data)
   }
+
 
   const agents = [
     {
@@ -255,9 +263,11 @@ function ChatInput() {
             </button>
           </div>
           <button
+            aria-label="Send"
             disabled={!value && isLoading}
             onClick={handleSendMessage}
-            className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150 ${value.trim() ? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white" : "bg-white/[0.05] text-slate-600 cursor-not-allowed"}`}>
+            className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer 
+            transition-all duration-150 ${value.trim() ? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white" : "bg-white/[0.05] text-slate-600 cursor-not-allowed "}`}>
           <Send size={15} />
         </button>
       </div>

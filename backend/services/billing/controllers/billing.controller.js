@@ -52,20 +52,22 @@ export const verifyPayment = async (req,res) => {
     return res.status(400).json({message:"Payment Verification Failed"})
  }
 
- const payment=await Payment.findOne({orderId:razorpay_order_id})
+const payment = await Payment.findOneAndUpdate(
+  { orderId: razorpay_order_id, userId: req.headers["x-user-id"], status: "created" },
+  { status: "paid", paymentId: razorpay_payment_id },
+  { returnDocument: "after" }
+)
+if (!payment) return res.status(409).json({ message: "Order not found or already processed" })
 
- if(!payment){
-    return res.status(404).json({message:"Payment Not Found"})
- }
-
- payment.status="paid"
- payment.paymentId=razorpay_payment_id
- await payment.save()
-
- const {data}=await axios.post(`${process.env.AUTH_SERVICE}/update-plan`,{userId:payment.userId,plan:payment.plan,credits:payment.credits})
- console.log(data)
-
- return res.status(200).json({message:"Payment Verified"})
+try {
+  await axios.post(`${process.env.AUTH_SERVICE}/update-plan`,
+    { userId: payment.userId, plan: payment.plan, credits: payment.credits })
+} catch (error) {
+  payment.status = "created"
+  await payment.save()
+  throw error
+}
+return res.status(200).json({ message: "Payment Verified" })
 
     } catch (error) {
  return res.status(500).json({message:`verify payment error ${error}`})
