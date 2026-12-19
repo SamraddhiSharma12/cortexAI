@@ -7,6 +7,7 @@ dotenv.config()
 const port =process.env.PORT
 
 const app=express()
+app.use("/files", express.static("generated"))
 
 app.use(express.json())
 app.use("/",router)
