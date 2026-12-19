@@ -41,6 +41,7 @@ coverage/
 # =========================
 .vscode/
 .idea/
+generated/
 
 # =========================
 # OS Files
@@ -87,3 +88,4 @@ credentials.*
 .env.local
 .env.development.local
 .env.production.local
+e2e/auth.json

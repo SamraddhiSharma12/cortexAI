@@ -4,6 +4,7 @@ import { uploadToS3 } from "../utils/uploadToS3.js"
 import { getFromS3 } from "../utils/getFromS3.js"
 import { deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
+import fs from "node:fs/promises"
 export const visionAgent=async (state) => {
 
     try {
@@ -47,13 +48,16 @@ const filename=`image-${Date.now()}.png`
 // await uploadToS3(filename,buffer,"image/png")
 // const downloadUrl=await getFromS3(filename,24*60)
 
-let downloadUrl = imageUrl
-try {
-  await uploadToS3(filename, buffer, "image/png")
-  downloadUrl = await getFromS3(filename, 24*60)
-} catch (e) {
-  console.log("S3 unavailable:", e.name)
-}
+await fs.mkdir("generated", { recursive: true })
+await fs.writeFile(`generated/${filename}`, buffer)
+const downloadUrl = `${process.env.FILES_URL || "http://localhost:8000/api/agent/files"}/${filename}`
+// let downloadUrl = imageUrl
+// try {
+//   await uploadToS3(filename, buffer, "image/png")
+//   downloadUrl = await getFromS3(filename, 24*60)
+// } catch (e) {
+//   console.log("S3 unavailable:", e.name)
+// }
 
 return {
     ...state,
