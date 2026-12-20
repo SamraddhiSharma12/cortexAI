@@ -5,7 +5,7 @@
 # Forward all /proxy/* calls over HTTPS to your HTTP AWS Load Balancer
 [[redirects]]
  from = "/proxy/*"
- to = "https://cortexai-backend-wgva.onrender.com"
+ to = "https://cortexai-backend-wgva.onrender.com/:splat"
 status = 200
 force = true
 
