@@ -1,0 +1,13 @@
+groups:
+  - name: cortex
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 30s
+        labels: { severity: critical }
+        annotations: { summary: "{{ $labels.job }} is down" }
+      - alert: HighErrorRate
+        expr: sum(rate(http_request_duration_seconds_count{service="gateway",status=~"5.."}[1m])) / sum(rate(http_request_duration_seconds_count{service="gateway"}[1m])) > 0.05
+        for: 30s
+        labels: { severity: warning }
+        annotations: { summary: "Gateway 5xx ratio above 5%" }
