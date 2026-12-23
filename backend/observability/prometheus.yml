@@ -1,0 +1,7 @@
+global: { scrape_interval: 5s, evaluation_interval: 5s }
+rule_files: [alerts.yml]
+scrape_configs:
+  - job_name: gateway
+    static_configs: [{ targets: ["gateway:8000"] }]
+  - job_name: chat
+    static_configs: [{ targets: ["chat:8002"] }]

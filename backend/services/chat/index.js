@@ -5,9 +5,11 @@ import router from "./routes/chat.routes.js"
 
 dotenv.config()
 
+import metrics from "../../shared/metrics.js"
 const port =process.env.PORT
 
 const app=express()
+metrics(app,"chat")
 app.use(express.json())
 app.use("/",router)
 app.get("/",(req,res)=>{

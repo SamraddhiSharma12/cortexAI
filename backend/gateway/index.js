@@ -8,9 +8,11 @@ import { getCurrentUser } from "./controllers/user.controller.js"
 import protect from "./middleware/auth.middleware.js"
 import { proxyWithHeader } from "./utils/proxyWithHeader.js"
 import morgan from "morgan"
+import metrics from "../shared/metrics.js"
 const port =process.env.PORT
 
 const app=express()
+metrics(app,"gateway")
 app.use(cors({
     origin:process.env.FRONTEND_URL,
     credentials:true
