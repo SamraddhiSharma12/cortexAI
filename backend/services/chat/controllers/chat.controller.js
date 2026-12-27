@@ -48,22 +48,41 @@ export const updateConversation=async (req,res) => {
   }
 }
 
-export const saveMessage=async (req,res) => {
+
+export const saveMessage = async (req, res) => {
     try {
-        const {conversationId,role,content,images,artifacts}=req.body
-        const message=await Message.create({
+        const {
+            conversationId,
+            role,
+            content,
+            images,
+            artifacts
+        } = req.body
+
+        // Verify conversation ownership before writing to database
+        if (!(await owns(conversationId, req.headers["x-user-id"]))) {
+            return res.status(404).json({
+                message: "not found"
+            })
+        }
+
+        const message = await Message.create({
             conversationId,
             content,
             role,
             images,
             artifacts
         })
-        if (!(await owns(conversationId, req.headers["x-user-id"]))) return res.status(404).json({ message: "not found" })
+
         return res.status(200).json(message)
+
     } catch (error) {
-        return res.status(500).json({message:`save message error ${error}`})
+        return res.status(500).json({
+            message: `save message error ${error}`
+        })
     }
 }
+
 
 export const getMessages=async (req,res) => {
     try {
